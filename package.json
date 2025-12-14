@@ -1,0 +1,31 @@
+{
+    "name": "kisyu-master-scraper",
+    "version": "1.0.0",
+    "description": "Weekly auto-update system for pachinko/pachislot machine master database",
+    "main": "dist/index.js",
+    "scripts": {
+        "build": "tsc",
+        "scrape": "ts-node scripts/scraper.ts",
+        "sync": "ts-node scripts/supabase-sync.ts",
+        "update": "npm run scrape && npm run sync",
+        "test": "ts-node scripts/test-scraper.ts"
+    },
+    "keywords": [
+        "pachinko",
+        "pachislot",
+        "scraper",
+        "supabase"
+    ],
+    "author": "",
+    "license": "MIT",
+    "dependencies": {
+        "@supabase/supabase-js": "^2.39.0",
+        "dotenv": "^16.3.1",
+        "playwright": "^1.40.1"
+    },
+    "devDependencies": {
+        "@types/node": "^20.10.5",
+        "ts-node": "^10.9.2",
+        "typescript": "^5.3.3"
+    }
+}

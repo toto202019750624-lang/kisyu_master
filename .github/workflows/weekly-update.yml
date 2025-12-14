@@ -1,0 +1,60 @@
+name: Weekly Machine Master Update
+
+on:
+  schedule:
+    # 毎週日曜日 2:00 JST (土曜日 17:00 UTC)
+    - cron: '0 17 * * 6'
+  
+  # 手動実行も可能
+  workflow_dispatch:
+
+jobs:
+  update-database:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install chromium
+
+      - name: Run scraper and sync to Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          echo "🚀 機種マスタ自動更新を開始..."
+          npm run update
+
+      - name: Upload logs (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: error-logs
+          path: |
+            *.log
+            screenshots/
+          retention-days: 7
+
+      - name: Notify on success
+        if: success()
+        run: |
+          echo "✅ 機種マスタの更新が完了しました"
+          echo "実行日時: $(date)"
+
+      - name: Notify on failure
+        if: failure()
+        run: |
+          echo "❌ 機種マスタの更新に失敗しました"
+          echo "実行日時: $(date)"
+          echo "ログを確認してください"
